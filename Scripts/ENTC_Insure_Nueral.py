@@ -1,0 +1,1 @@
+# Placing as filler text to create the folder, but as the name of the file said; this is going to be the nueral network cdoe by itself.
