@@ -28,7 +28,7 @@ torch.manual_seed(SEED)
 np.random.seed(SEED)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_CSV = BASE_DIR / "dataset" / "mirichoi0218" / "insurance.csv"
+PREPARED_DIR = BASE_DIR / "prepared_data"
 
 
 # -------------------------------------------------------------------------
@@ -56,54 +56,80 @@ class DynamicMLP(nn.Module):
 
 
 # -------------------------------------------------------------------------
-# 2. Data Loading & Dummy/Skeleton Preprocessing for insurance.csv
+# 2. Load Preprocessed Train / Validation / Test Splits from prepared_data
 # -------------------------------------------------------------------------
-def load_and_prepare_data(csv_path: str | Path = DEFAULT_CSV, test_ratio: float = 0.2):
-    resolved_path = Path(csv_path)
-    if not resolved_path.is_absolute():
-        resolved_path = BASE_DIR / resolved_path
+def load_prepared_data(prepared_dir: str | Path = PREPARED_DIR):
+    resolved_dir = Path(prepared_dir)
+    if not resolved_dir.is_absolute():
+        resolved_dir = BASE_DIR / resolved_dir
 
-    df = pd.read_csv(resolved_path)
+    X_train_df = pd.read_csv(resolved_dir / "X_train.csv", index_col="row_id")
+    y_train_s = pd.read_csv(resolved_dir / "y_train.csv", index_col="row_id")["charges"]
 
-    # Skeleton encoding (replace with your external machine's preprocessed CSV when ready)
-    df_encoded = pd.get_dummies(df, columns=["sex", "smoker", "region"], drop_first=True, dtype=np.float32)
+    X_val_df = pd.read_csv(resolved_dir / "X_val.csv", index_col="row_id")
+    y_val_s = pd.read_csv(resolved_dir / "y_val.csv", index_col="row_id")["charges"]
 
-    X = df_encoded.drop(columns=["charges"]).values.astype(np.float32)
-    y = df_encoded["charges"].values.astype(np.float32).reshape(-1, 1)
+    X_test_df = pd.read_csv(resolved_dir / "X_test.csv", index_col="row_id")
+    y_test_s = pd.read_csv(resolved_dir / "y_test.csv", index_col="row_id")["charges"]
 
-    # Train/test split
-    rng = np.random.default_rng(SEED)
-    indices = rng.permutation(len(X))
-    split_idx = int(len(X) * (1 - test_ratio))
-    train_idx, test_idx = indices[:split_idx], indices[split_idx:]
+    assert X_train_df.columns.equals(X_val_df.columns)
+    assert X_train_df.columns.equals(X_test_df.columns)
 
-    X_train, X_test = X[train_idx], X[test_idx]
-    y_train, y_test = y[train_idx], y[test_idx]
+    # X splits are already scaled from training data; keep exact column order
+    X_train = X_train_df.values.astype(np.float32)
+    X_val = X_val_df.values.astype(np.float32)
+    X_test = X_test_df.values.astype(np.float32)
 
-    # Standardize features & target based on training statistics (prevents gradient explosion with lr=1.0)
-    x_mean, x_std = X_train.mean(axis=0), X_train.std(axis=0) + 1e-8
-    y_mean, y_std = y_train.mean(), y_train.std() + 1e-8
+    # Targets remain in raw dollars; standardize y strictly using training target statistics
+    y_train_raw = y_train_s.values.astype(np.float32).reshape(-1, 1)
+    y_val_raw = y_val_s.values.astype(np.float32).reshape(-1, 1)
+    y_test_raw = y_test_s.values.astype(np.float32).reshape(-1, 1)
 
-    X_train_norm = (X_train - x_mean) / x_std
-    X_test_norm = (X_test - x_mean) / x_std
-    y_train_norm = (y_train - y_mean) / y_std
+    y_mean = float(y_train_raw.mean())
+    y_std = float(y_train_raw.std()) + 1e-8
+    y_train_norm = (y_train_raw - y_mean) / y_std
 
     return (
-        torch.tensor(X_train_norm),
+        torch.tensor(X_train),
         torch.tensor(y_train_norm),
-        torch.tensor(X_test_norm),
-        y_test,
-        float(y_mean),
-        float(y_std),
+        torch.tensor(X_val),
+        y_val_raw,
+        torch.tensor(X_test),
+        y_test_raw,
+        y_mean,
+        y_std,
         X_train.shape[1],
     )
 
 
+def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
+    y_t = np.asarray(y_true, dtype=np.float64).reshape(-1)
+    y_p = np.asarray(y_pred, dtype=np.float64).reshape(-1)
+    residuals = y_t - y_p
+    rmse = float(np.sqrt(np.mean(residuals ** 2)))
+    mae = float(np.mean(np.abs(residuals)))
+    ss_res = float(np.sum(residuals ** 2))
+    ss_tot = float(np.sum((y_t - np.mean(y_t)) ** 2))
+    r2 = float(1.0 - (ss_res / ss_tot)) if ss_tot > 0 else 0.0
+    return {"rmse": rmse, "mae": mae, "r2": r2}
+
+
 # -------------------------------------------------------------------------
-# 3. Worker Function for Concurrent Training & Evaluation
+# 3. Worker Function: Train on Train, Select via Validation, Evaluate Test
 # -------------------------------------------------------------------------
 def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 150, batch_size: int = 64) -> dict:
-    X_train, y_train, X_test, y_test_raw, y_mean, y_std, num_inputs = data_bundle
+    (
+        X_train,
+        y_train_norm,
+        X_val,
+        y_val_raw,
+        X_test,
+        y_test_raw,
+        y_mean,
+        y_std,
+        num_inputs,
+    ) = data_bundle
+
     lr = config["lr"]
     hidden_layers = config["hidden_layers"]
     nodes = config["nodes"]
@@ -114,10 +140,9 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 
     model = DynamicMLP(num_inputs=num_inputs, num_hidden_layers=hidden_layers, nodes_per_layer=nodes)
     criterion = nn.MSELoss()
-    # Using SGD as seen in Week 11 notebook (with gradient clipping for stability at high LRs)
     optimizer = torch.optim.SGD(model.parameters(), lr=lr)
 
-    train_dataset = TensorDataset(X_train, y_train)
+    train_dataset = TensorDataset(X_train, y_train_norm)
     loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, generator=gen)
 
     loss_history = []
@@ -134,21 +159,17 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
             epoch_loss += loss.item() * len(batch_y)
         loss_history.append(epoch_loss / len(train_dataset))
 
-    # Evaluation on held-out test set
+    # Validation evaluation for candidate model selection
     model.eval()
     with torch.inference_mode():
-        preds_norm = model(X_test).numpy()
+        val_preds_norm = model(X_val).numpy()
+        test_preds_norm = model(X_test).numpy()
 
-    # Inverse-transform predictions back to dollar scale
-    preds_raw = preds_norm * y_std + y_mean
+    val_preds_raw = (val_preds_norm * y_std + y_mean).flatten()
+    test_preds_raw = (test_preds_norm * y_std + y_mean).flatten()
 
-    # Metrics: RMSE, MAE, R2
-    residuals = y_test_raw - preds_raw
-    rmse = float(np.sqrt(np.mean(residuals ** 2)))
-    mae = float(np.mean(np.abs(residuals)))
-    ss_res = float(np.sum(residuals ** 2))
-    ss_tot = float(np.sum((y_test_raw - np.mean(y_test_raw)) ** 2))
-    r2 = float(1.0 - (ss_res / ss_tot))
+    val_metrics = compute_metrics(y_val_raw, val_preds_raw)
+    test_metrics = compute_metrics(y_test_raw, test_preds_raw)
 
     return {
         "name": f"Layers={hidden_layers} | LR={lr}",
@@ -156,11 +177,16 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
         "lr": lr,
         "nodes": nodes,
         "model": model,
-        "rmse": rmse,
-        "mae": mae,
-        "r2": r2,
-        "y_true": y_test_raw.flatten(),
-        "y_pred": preds_raw.flatten(),
+        "val_rmse": val_metrics["rmse"],
+        "val_mae": val_metrics["mae"],
+        "val_r2": val_metrics["r2"],
+        "test_rmse": test_metrics["rmse"],
+        "test_mae": test_metrics["mae"],
+        "test_r2": test_metrics["r2"],
+        "y_val_true": y_val_raw.flatten(),
+        "y_val_pred": val_preds_raw,
+        "y_test_true": y_test_raw.flatten(),
+        "y_test_pred": test_preds_raw,
         "loss_history": loss_history,
     }
 
@@ -198,18 +224,18 @@ def _create_pred_figure(results_registry: dict, group_keys: list, layer_label: s
     nrows = int(np.ceil(n_items / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(6.5 * ncols, 3.6 * nrows), constrained_layout=True)
     fig.get_layout_engine().set(w_pad=0.25, h_pad=0.125, wspace=0.01, hspace=0.01)
-    fig.suptitle(f"{layer_label} — Actual vs. Predicted Charges", fontsize=13, fontweight="bold")
+    fig.suptitle(f"{layer_label} — Validation Actual vs. Predicted Charges", fontsize=13, fontweight="bold")
 
     axes_flat = np.atleast_1d(axes).ravel()
 
     for idx, key in enumerate(group_keys):
         res = results_registry[key]
         ax = axes_flat[idx]
-        ax.scatter(res["y_true"], res["y_pred"], alpha=0.55, s=16, color="#2ca02c")
-        min_val = min(res["y_true"].min(), res["y_pred"].min())
-        max_val = max(res["y_true"].max(), res["y_pred"].max())
+        ax.scatter(res["y_val_true"], res["y_val_pred"], alpha=0.55, s=16, color="#2ca02c")
+        min_val = min(res["y_val_true"].min(), res["y_val_pred"].min())
+        max_val = max(res["y_val_true"].max(), res["y_val_pred"].max())
         ax.plot([min_val, max_val], [min_val, max_val], "r--", linewidth=1.3, label="Ideal Fit")
-        ax.set_title(f"LR={res['lr']} — Actual vs. Predicted (R2={res['r2']:.3f})", fontsize=10)
+        ax.set_title(f"LR={res['lr']} — Val Actual vs. Pred (R2={res['val_r2']:.3f})", fontsize=10)
         ax.set_xlabel("Actual Charges ($)")
         ax.set_ylabel("Predicted Charges ($)")
         ax.legend(loc="upper left", fontsize=8)
@@ -222,20 +248,49 @@ def _create_pred_figure(results_registry: dict, group_keys: list, layer_label: s
     return fig
 
 
-def display_results_in_order(results_registry: dict, ordered_keys: list):
-    print("\n" + "=" * 76)
+def display_results_in_order(results_registry: dict, ordered_keys: list, y_mean: float, y_val_raw: np.ndarray, y_test_raw: np.ndarray):
+    val_baseline = compute_metrics(y_val_raw, np.full_like(y_val_raw, y_mean))
+    test_baseline = compute_metrics(y_test_raw, np.full_like(y_test_raw, y_mean))
+
+    # Select best candidate strictly by lowest Validation RMSE (tie-breaker: Validation MAE, then higher R2)
+    best_key = min(
+        ordered_keys,
+        key=lambda k: (
+            results_registry[k]["val_rmse"],
+            results_registry[k]["val_mae"],
+            -results_registry[k]["val_r2"],
+        ),
+    )
+    best_res = results_registry[best_key]
+
+    print("\n" + "=" * 84)
     print(f"Python {sys.version.split()[0]} | GIL Enabled: {getattr(sys, '_is_gil_enabled', lambda: True)()}")
-    print("ORDERED MODEL EVALUATION SUMMARY (COSC 3337 MLP TEST SKELETON)")
-    print("=" * 76)
+    print("VALIDATION MODEL SELECTION SUMMARY (PREPROCESSED DATA)")
+    print("=" * 84 + "\n")
+    print(
+        f"Naïve Mean Baseline (Train Mean=${y_mean:,.2f}) | "
+        f"Val RMSE: ${val_baseline['rmse']:10,.2f}, MAE: ${val_baseline['mae']:10,.2f}, R2: {val_baseline['r2']:7.4f} | "
+        f"Test RMSE: ${test_baseline['rmse']:10,.2f}, MAE: ${test_baseline['mae']:10,.2f}, R2: {test_baseline['r2']:7.4f}"
+    )
+    print("-" * 84)
 
     for idx, key in enumerate(ordered_keys, start=1):
         res = results_registry[key]
+        marker = " <-- SELECTED (Best Val RMSE)" if key == best_key else ""
         print(
             f"[{idx:2d}/{len(ordered_keys)}] {res['name']:20s} | "
-            f"RMSE: ${res['rmse']:10,.2f} | "
-            f"MAE: ${res['mae']:10,.2f} | "
-            f"R2: {res['r2']:7.4f}"
+            f"Val RMSE: ${res['val_rmse']:10,.2f} | "
+            f"Val MAE: ${res['val_mae']:10,.2f} | "
+            f"Val R2: {res['val_r2']:7.4f}{marker}"
         )
+
+    print("-" * 84)
+    print(
+        f"FINAL HELD-OUT TEST EVALUATION ({best_res['name']}) -> "
+        f"Test RMSE: ${best_res['test_rmse']:10,.2f} | "
+        f"Test MAE: ${best_res['test_mae']:10,.2f} | "
+        f"Test R2: {best_res['test_r2']:7.4f}"
+    )
 
     layer_1_keys = [k for k in ordered_keys if results_registry[k]["hidden_layers"] == 1]
     layer_2_keys = [k for k in ordered_keys if results_registry[k]["hidden_layers"] == 2]
@@ -253,7 +308,8 @@ def display_results_in_order(results_registry: dict, ordered_keys: list):
 # 5. Main Execution: Memory-Aware Multi-Threading (16 Cases)
 # -------------------------------------------------------------------------
 if __name__ == "__main__":
-    data_bundle = load_and_prepare_data(DEFAULT_CSV)
+    data_bundle = load_prepared_data(PREPARED_DIR)
+    _, _, _, y_val_raw, _, y_test_raw, y_mean, _, _ = data_bundle
 
     learning_rates = [1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]
     layer_options = [1, 2]
@@ -299,5 +355,5 @@ if __name__ == "__main__":
         for key, future in futures.items():
             model_directory[key] = future.result()
 
-    # Print metrics and render all 4 plots in strict order
-    display_results_in_order(model_directory, ordered_keys)
+    # Select best model on validation set, report held-out test metrics, and render 4 plots
+    display_results_in_order(model_directory, ordered_keys, y_mean, y_val_raw, y_test_raw)
