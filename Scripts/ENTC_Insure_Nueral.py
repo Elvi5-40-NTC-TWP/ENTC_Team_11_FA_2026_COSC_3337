@@ -375,20 +375,21 @@ if __name__ == "__main__":
     ]
 
     # Check available system RAM and scale worker count across tiers (up to 32 CPUs and 5.0 GB)
+    # Main be different to different machines if less like 16 and the smallest could used is 1 core.
     avail_ram_gb = psutil.virtual_memory().available / (1024 ** 3)
     logical_cpus = os.cpu_count() or 32
     worker_cap = min(32, logical_cpus)
 
     if avail_ram_gb >= 5.0:
-        max_workers = worker_cap                     # Full ceiling (up to 32)
+        max_workers = worker_cap                     # Full ceiling (up to 32; 16; 8; 6)
     elif avail_ram_gb >= 3.5:
-        max_workers = max(1, worker_cap // 2)        # Half ceiling (up to 16)
+        max_workers = max(1, worker_cap // 2)        # Half ceiling (up to 16; 8; 4; 3)
     elif avail_ram_gb >= 2.5:
-        max_workers = max(1, worker_cap // 4)        # Quarter ceiling (up to 8)
+        max_workers = max(1, worker_cap // 4)        # Quarter ceiling (up to 8; 4; 2; 2/1)
     elif avail_ram_gb >= 1.5:
-        max_workers = max(1, worker_cap // 8)        # Eighth ceiling (up to 4)
+        max_workers = max(1, worker_cap // 8)        # Eighth ceiling (up to 4; 2; 1; 1)
     else:
-        max_workers = max(1, worker_cap // 16)       # Sixteenth ceiling (up to 2)
+        max_workers = max(1, worker_cap // 16)       # Sixteenth ceiling (up to 2; 1; 1; 1)
 
     print(
         f"Available RAM: {avail_ram_gb:.2f} GB | Logical CPUs: {logical_cpus} -> "
