@@ -3,6 +3,9 @@ import sys
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
+from contextlib import redirect_stdout
+from datetime import datetime
+
 import psutil
 import numpy as np
 import pandas as pd
@@ -14,7 +17,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 # Note on VS Code / Matplotlib backend:
 # If running directly in Python on Windows 11, TkAgg provides an interactive window.
-# Close all 12 plot windows when finished so plt.show() returns control to PowerShell.
+# Close all 24 plot windows when finished so plt.show() returns control to PowerShell.
 try:
     matplotlib.use("TkAgg")
 except Exception:
@@ -192,7 +195,7 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 
 
 # -------------------------------------------------------------------------
-# 4. Ordered Output & Plotting Function (12 Separate Figures)
+# 4. Ordered Output & Plotting Function (24 Separate Figures)
 # -------------------------------------------------------------------------
 
 OUTPUT_FIG_DIR = BASE_DIR / "figures"
@@ -224,6 +227,7 @@ def _save_figure(
         fig.savefig(out_path, format=ext_clean, dpi=dpi, bbox_inches="tight")
         saved_paths.append(out_path)
     return saved_paths
+
 
 def _create_loss_figure(results_registry: dict, group_keys: list, group_label: str, ncols: int = 2):
     n_items = len(group_keys)
@@ -281,6 +285,22 @@ def _create_pred_figure(results_registry: dict, group_keys: list, group_label: s
     return fig
 
 
+LOG_DIR = BASE_DIR / "logs"
+
+class _TeeStream:
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, data: str):
+        for s in self.streams:
+            s.write(data)
+        return len(data)
+
+    def flush(self):
+        for s in self.streams:
+            s.flush()
+
+
 def display_results_in_order(
     results_registry: dict,
     ordered_keys: list,
@@ -289,7 +309,9 @@ def display_results_in_order(
     y_mean: float,
     y_val_raw: np.ndarray,
     y_test_raw: np.ndarray,
-    Plot_Print: bool = False
+    runtime_summary: str = "",
+    Plot_Print: bool = False,
+    save_log: bool = True,
 ):
     val_baseline = compute_metrics(y_val_raw, np.full_like(y_val_raw, y_mean))
     test_baseline = compute_metrics(y_test_raw, np.full_like(y_test_raw, y_mean))
@@ -305,37 +327,59 @@ def display_results_in_order(
     )
     best_res = results_registry[best_key]
 
-    print("\n" + "=" * 96)
-    print(f"Python {sys.version.split()[0]} | GIL Enabled: {getattr(sys, '_is_gil_enabled', lambda: True)()}")
-    print("VALIDATION MODEL SELECTION SUMMARY (PREPROCESSED DATA)")
-    print("=" * 96 + "\n")
-    print(
-        f"Naïve Mean Baseline (Train Mean=${y_mean:,.2f}) | "
-        f"Val RMSE: ${val_baseline['rmse']:10,.2f}, MAE: ${val_baseline['mae']:10,.2f}, R2: {val_baseline['r2']:7.4f} | "
-        f"Test RMSE: ${test_baseline['rmse']:10,.2f}, MAE: ${test_baseline['mae']:10,.2f}, R2: {test_baseline['r2']:7.4f}"
-    )
-    print("-" * 96)
+    run_dt = datetime.now()
+    run_stamp_file = run_dt.strftime("%Y-%m-%d_%H-%M-%S")
+    run_stamp_text = run_dt.strftime("%Y-%m-%d %H:%M:%S")
 
-    for idx, key in enumerate(ordered_keys, start=1):
-        res = results_registry[key]
-        marker = " <-- SELECTED (Best Val RMSE)" if key == best_key else ""
-        print(
-            f"[{idx:2d}/{len(ordered_keys)}] {res['name']:32s} | "
-            f"Val RMSE: ${res['val_rmse']:10,.2f} | "
-            f"Val MAE: ${res['val_mae']:10,.2f} | "
-            f"Val R2: {res['val_r2']:7.4f}{marker}"
-        )
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    log_file = LOG_DIR / f"mlp_validation_results_{run_stamp_file}.txt"
+    log_handle = open(log_file, "w", encoding="utf-8") if save_log else None
+    target_stream = _TeeStream(sys.stdout, log_handle) if log_handle else sys.stdout
 
-    print("-" * 96)
-    print(
-        f"FINAL HELD-OUT TEST EVALUATION ({best_res['name']}) -> "
-        f"Test RMSE: ${best_res['test_rmse']:10,.2f} | "
-        f"Test MAE: ${best_res['test_mae']:10,.2f} | "
-        f"Test R2: {best_res['test_r2']:7.4f}"
-    )
+    try:
+        with redirect_stdout(target_stream):
+            if runtime_summary:
+                print(runtime_summary)
 
-    total_figs = len(layer_options) * len(node_options) * 2
-    print(f"\nGenerating {total_figs} separate figures (Layer -> Node -> Loss / Actual vs. Pred)...")
+            print("\n" + "=" * 96)
+            print(f"Python {sys.version.split()[0]} | GIL Enabled: {getattr(sys, '_is_gil_enabled', lambda: True)()}")
+            print("VALIDATION MODEL SELECTION SUMMARY (PREPROCESSED DATA)")
+            print("=" * 96 + "\n")
+            print(
+                f"Naïve Mean Baseline (Train Mean=${y_mean:,.2f}) | "
+                f"Val RMSE: ${val_baseline['rmse']:10,.2f}, MAE: ${val_baseline['mae']:10,.2f}, R2: {val_baseline['r2']:7.4f} | "
+                f"Test RMSE: ${test_baseline['rmse']:10,.2f}, MAE: ${test_baseline['mae']:10,.2f}, R2: {test_baseline['r2']:7.4f}"
+            )
+            print("-" * 96)
+
+            for idx, key in enumerate(ordered_keys, start=1):
+                res = results_registry[key]
+                marker = " <-- SELECTED (Best Val RMSE)" if key == best_key else ""
+                print(
+                    f"[{idx:2d}/{len(ordered_keys)}] {res['name']:32s} | "
+                    f"Val RMSE: ${res['val_rmse']:10,.2f} | "
+                    f"Val MAE: ${res['val_mae']:10,.2f} | "
+                    f"Val R2: {res['val_r2']:7.4f}{marker}"
+                )
+
+            print("-" * 96)
+            print(
+                f"FINAL HELD-OUT TEST EVALUATION ({best_res['name']}) -> "
+                f"Test RMSE: ${best_res['test_rmse']:10,.2f} | "
+                f"Test MAE: ${best_res['test_mae']:10,.2f} | "
+                f"Test R2: {best_res['test_r2']:7.4f}"
+            )
+
+            total_figs = len(layer_options) * len(node_options) * 2
+            print(f"\nGenerating {total_figs} separate figures (Layer -> Node -> Loss / Actual vs. Pred)...")
+            print(f"Run completed at: {run_stamp_text}")
+
+            if save_log:
+                print(f"Saved results log to: {log_file}")
+    finally:
+        if log_handle:
+            log_handle.close()
+
     for h in layer_options:
         layer_word = "1 Hidden Layer" if h == 1 else f"{h} Hidden Layers"
         for n in node_options:
@@ -361,9 +405,9 @@ if __name__ == "__main__":
 
     learning_rates = [1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]
     layer_options = [1, 2]
-    node_options = [2, 4, 8, 16, 32, 64]
+    node_options = [2, 4, 8, 16, 32, 64] # number of nodes per layer
 
-    # Ordered list of all 48 configurations (2 layer counts x 3 node counts x 8 learning rates)
+    # Ordered list of all 96 configurations (2 layer counts x 6 node counts x 8 learning rates)
     configurations = [
         {"hidden_layers": h, "nodes": n, "lr": lr}
         for h in layer_options
@@ -391,10 +435,11 @@ if __name__ == "__main__":
     else:
         max_workers = max(1, worker_cap // 16)       # Sixteenth ceiling (up to 2; 1; 1; 1)
 
-    print(
+    runtime_summary = (
         f"Available RAM: {avail_ram_gb:.2f} GB | Logical CPUs: {logical_cpus} -> "
         f"Running {len(configurations)} models with {max_workers} concurrent threads."
     )
+    print(runtime_summary)
 
     # Dictionary housing all model results keyed deterministically
     model_directory = {}
@@ -409,7 +454,7 @@ if __name__ == "__main__":
         for key, future in futures.items():
             model_directory[key] = future.result()
 
-    # Select best model on validation set, report held-out test metrics, and render 12 plots
+    # Select best model on validation set, report held-out test metrics, and render 24 plots
     display_results_in_order(
         model_directory,
         ordered_keys,
@@ -418,4 +463,5 @@ if __name__ == "__main__":
         y_mean,
         y_val_raw,
         y_test_raw,
+        runtime_summary=runtime_summary,
     )
