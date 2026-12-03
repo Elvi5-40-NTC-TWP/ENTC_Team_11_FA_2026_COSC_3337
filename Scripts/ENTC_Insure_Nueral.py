@@ -171,7 +171,8 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 def _create_loss_figure(results_registry: dict, group_keys: list, layer_label: str, ncols: int = 2):
     n_items = len(group_keys)
     nrows = int(np.ceil(n_items / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(6.5 * ncols, 3.2 * nrows), constrained_layout=True)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(6.5 * ncols, 3.4 * nrows), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.25, h_pad=0.125, wspace=0.01, hspace=0.01)
     fig.suptitle(f"{layer_label} — Training MSE Loss", fontsize=13, fontweight="bold")
 
     axes_flat = np.atleast_1d(axes).ravel()
@@ -195,7 +196,8 @@ def _create_loss_figure(results_registry: dict, group_keys: list, layer_label: s
 def _create_pred_figure(results_registry: dict, group_keys: list, layer_label: str, ncols: int = 2):
     n_items = len(group_keys)
     nrows = int(np.ceil(n_items / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(6.5 * ncols, 3.4 * nrows), constrained_layout=True)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(6.5 * ncols, 3.6 * nrows), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.25, h_pad=0.125, wspace=0.01, hspace=0.01)
     fig.suptitle(f"{layer_label} — Actual vs. Predicted Charges", fontsize=13, fontweight="bold")
 
     axes_flat = np.atleast_1d(axes).ravel()
@@ -270,11 +272,11 @@ if __name__ == "__main__":
     logical_cpus = os.cpu_count() or 16
     worker_cap = min(16, logical_cpus)
 
-    if avail_ram_gb >= 12.0:
+    if avail_ram_gb >= 4.0:
         max_workers = worker_cap                  # Full ceiling (up to 16)
-    elif avail_ram_gb >= 10.0:
+    elif avail_ram_gb >= 2.5:
         max_workers = max(1, worker_cap // 2)     # Half ceiling (up to 8)
-    elif avail_ram_gb >= 5.0:
+    elif avail_ram_gb >= 1.5:
         max_workers = max(1, worker_cap // 4)     # Quarter ceiling (up to 4)
     else:
         max_workers = max(1, worker_cap // 8)     # Eighth ceiling (up to 2)
