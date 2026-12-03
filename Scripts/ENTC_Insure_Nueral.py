@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 # Note on VS Code / Matplotlib backend:
 # If running directly in Python on Windows 11, TkAgg provides an interactive window.
-# Close all 4 plot windows when finished so plt.show() returns control to PowerShell.
+# Close all 12 plot windows when finished so plt.show() returns control to PowerShell.
 try:
     matplotlib.use("TkAgg")
 except Exception:
@@ -172,10 +172,10 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
     test_metrics = compute_metrics(y_test_raw, test_preds_raw)
 
     return {
-        "name": f"Layers={hidden_layers} | LR={lr}",
+        "name": f"Layers={hidden_layers} | Nodes={nodes} | LR={lr}",
         "hidden_layers": hidden_layers,
-        "lr": lr,
         "nodes": nodes,
+        "lr": lr,
         "model": model,
         "val_rmse": val_metrics["rmse"],
         "val_mae": val_metrics["mae"],
@@ -192,14 +192,14 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 
 
 # -------------------------------------------------------------------------
-# 4. Ordered Output & Plotting Function (4 Separate Figures)
+# 4. Ordered Output & Plotting Function (12 Separate Figures)
 # -------------------------------------------------------------------------
-def _create_loss_figure(results_registry: dict, group_keys: list, layer_label: str, ncols: int = 2):
+def _create_loss_figure(results_registry: dict, group_keys: list, group_label: str, ncols: int = 2):
     n_items = len(group_keys)
     nrows = int(np.ceil(n_items / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(6.5 * ncols, 3.4 * nrows), constrained_layout=True)
     fig.get_layout_engine().set(w_pad=0.25, h_pad=0.125, wspace=0.01, hspace=0.01)
-    fig.suptitle(f"{layer_label} — Training MSE Loss", fontsize=13, fontweight="bold")
+    fig.suptitle(f"{group_label} — Training MSE Loss", fontsize=13, fontweight="bold")
 
     axes_flat = np.atleast_1d(axes).ravel()
 
@@ -219,12 +219,12 @@ def _create_loss_figure(results_registry: dict, group_keys: list, layer_label: s
     return fig
 
 
-def _create_pred_figure(results_registry: dict, group_keys: list, layer_label: str, ncols: int = 2):
+def _create_pred_figure(results_registry: dict, group_keys: list, group_label: str, ncols: int = 2):
     n_items = len(group_keys)
     nrows = int(np.ceil(n_items / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(6.5 * ncols, 3.6 * nrows), constrained_layout=True)
     fig.get_layout_engine().set(w_pad=0.25, h_pad=0.125, wspace=0.01, hspace=0.01)
-    fig.suptitle(f"{layer_label} — Validation Actual vs. Predicted Charges", fontsize=13, fontweight="bold")
+    fig.suptitle(f"{group_label} — Validation Actual vs. Predicted Charges", fontsize=13, fontweight="bold")
 
     axes_flat = np.atleast_1d(axes).ravel()
 
@@ -248,7 +248,15 @@ def _create_pred_figure(results_registry: dict, group_keys: list, layer_label: s
     return fig
 
 
-def display_results_in_order(results_registry: dict, ordered_keys: list, y_mean: float, y_val_raw: np.ndarray, y_test_raw: np.ndarray):
+def display_results_in_order(
+    results_registry: dict,
+    ordered_keys: list,
+    layer_options: list,
+    node_options: list,
+    y_mean: float,
+    y_val_raw: np.ndarray,
+    y_test_raw: np.ndarray,
+):
     val_baseline = compute_metrics(y_val_raw, np.full_like(y_val_raw, y_mean))
     test_baseline = compute_metrics(y_test_raw, np.full_like(y_test_raw, y_mean))
 
@@ -263,28 +271,28 @@ def display_results_in_order(results_registry: dict, ordered_keys: list, y_mean:
     )
     best_res = results_registry[best_key]
 
-    print("\n" + "=" * 84)
+    print("\n" + "=" * 96)
     print(f"Python {sys.version.split()[0]} | GIL Enabled: {getattr(sys, '_is_gil_enabled', lambda: True)()}")
     print("VALIDATION MODEL SELECTION SUMMARY (PREPROCESSED DATA)")
-    print("=" * 84 + "\n")
+    print("=" * 96 + "\n")
     print(
         f"Naïve Mean Baseline (Train Mean=${y_mean:,.2f}) | "
         f"Val RMSE: ${val_baseline['rmse']:10,.2f}, MAE: ${val_baseline['mae']:10,.2f}, R2: {val_baseline['r2']:7.4f} | "
         f"Test RMSE: ${test_baseline['rmse']:10,.2f}, MAE: ${test_baseline['mae']:10,.2f}, R2: {test_baseline['r2']:7.4f}"
     )
-    print("-" * 84)
+    print("-" * 96)
 
     for idx, key in enumerate(ordered_keys, start=1):
         res = results_registry[key]
         marker = " <-- SELECTED (Best Val RMSE)" if key == best_key else ""
         print(
-            f"[{idx:2d}/{len(ordered_keys)}] {res['name']:20s} | "
+            f"[{idx:2d}/{len(ordered_keys)}] {res['name']:32s} | "
             f"Val RMSE: ${res['val_rmse']:10,.2f} | "
             f"Val MAE: ${res['val_mae']:10,.2f} | "
             f"Val R2: {res['val_r2']:7.4f}{marker}"
         )
 
-    print("-" * 84)
+    print("-" * 96)
     print(
         f"FINAL HELD-OUT TEST EVALUATION ({best_res['name']}) -> "
         f"Test RMSE: ${best_res['test_rmse']:10,.2f} | "
@@ -292,20 +300,25 @@ def display_results_in_order(results_registry: dict, ordered_keys: list, y_mean:
         f"Test R2: {best_res['test_r2']:7.4f}"
     )
 
-    layer_1_keys = [k for k in ordered_keys if results_registry[k]["hidden_layers"] == 1]
-    layer_2_keys = [k for k in ordered_keys if results_registry[k]["hidden_layers"] == 2]
-
-    print("\nGenerating 4 separate figures...")
-    _create_loss_figure(results_registry, layer_1_keys, "1 Hidden Layer")
-    _create_pred_figure(results_registry, layer_1_keys, "1 Hidden Layer")
-    _create_loss_figure(results_registry, layer_2_keys, "2 Hidden Layers")
-    _create_pred_figure(results_registry, layer_2_keys, "2 Hidden Layers")
+    total_figs = len(layer_options) * len(node_options) * 2
+    print(f"\nGenerating {total_figs} separate figures (Layer -> Node -> Loss / Actual vs. Pred)...")
+    for h in layer_options:
+        layer_word = "1 Hidden Layer" if h == 1 else f"{h} Hidden Layers"
+        for n in node_options:
+            subset_keys = [
+                k
+                for k in ordered_keys
+                if results_registry[k]["hidden_layers"] == h and results_registry[k]["nodes"] == n
+            ]
+            group_label = f"{layer_word} | {n} Nodes/Layer"
+            _create_loss_figure(results_registry, subset_keys, group_label)
+            _create_pred_figure(results_registry, subset_keys, group_label)
 
     plt.show()
 
 
 # -------------------------------------------------------------------------
-# 5. Main Execution: Memory-Aware Multi-Threading (16 Cases)
+# 5. Main Execution: Memory-Aware Multi-Threading (48 Cases)
 # -------------------------------------------------------------------------
 if __name__ == "__main__":
     data_bundle = load_prepared_data(PREPARED_DIR)
@@ -313,29 +326,34 @@ if __name__ == "__main__":
 
     learning_rates = [1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]
     layer_options = [1, 2]
-    nodes_per_hidden_layer = 32  # Matches Week 11 MLP hidden unit count
+    node_options = [2, 4, 8, 16, 32, 64]
 
-    # Ordered list of all 16 configurations (2 layer counts x 8 learning rates)
+    # Ordered list of all 48 configurations (2 layer counts x 3 node counts x 8 learning rates)
     configurations = [
-        {"hidden_layers": h, "lr": lr, "nodes": nodes_per_hidden_layer}
+        {"hidden_layers": h, "nodes": n, "lr": lr}
         for h in layer_options
+        for n in node_options
         for lr in learning_rates
     ]
-    ordered_keys = [f"L{cfg['hidden_layers']}_LR{cfg['lr']}" for cfg in configurations]
+    ordered_keys = [
+        f"L{cfg['hidden_layers']}_N{cfg['nodes']}_LR{cfg['lr']}" for cfg in configurations
+    ]
 
-    # Check available system RAM and scale worker count across tiers
+    # Check available system RAM and scale worker count across tiers (up to 32 CPUs and 5.0 GB)
     avail_ram_gb = psutil.virtual_memory().available / (1024 ** 3)
-    logical_cpus = os.cpu_count() or 16
-    worker_cap = min(16, logical_cpus)
+    logical_cpus = os.cpu_count() or 32
+    worker_cap = min(32, logical_cpus)
 
-    if avail_ram_gb >= 4.0:
-        max_workers = worker_cap                  # Full ceiling (up to 16)
+    if avail_ram_gb >= 5.0:
+        max_workers = worker_cap                     # Full ceiling (up to 32)
+    elif avail_ram_gb >= 3.5:
+        max_workers = max(1, worker_cap // 2)        # Half ceiling (up to 16)
     elif avail_ram_gb >= 2.5:
-        max_workers = max(1, worker_cap // 2)     # Half ceiling (up to 8)
+        max_workers = max(1, worker_cap // 4)        # Quarter ceiling (up to 8)
     elif avail_ram_gb >= 1.5:
-        max_workers = max(1, worker_cap // 4)     # Quarter ceiling (up to 4)
+        max_workers = max(1, worker_cap // 8)        # Eighth ceiling (up to 4)
     else:
-        max_workers = max(1, worker_cap // 8)     # Eighth ceiling (up to 2)
+        max_workers = max(1, worker_cap // 16)       # Sixteenth ceiling (up to 2)
 
     print(
         f"Available RAM: {avail_ram_gb:.2f} GB | Logical CPUs: {logical_cpus} -> "
@@ -347,7 +365,7 @@ if __name__ == "__main__":
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            f"L{cfg['hidden_layers']}_LR{cfg['lr']}": executor.submit(
+            f"L{cfg['hidden_layers']}_N{cfg['nodes']}_LR{cfg['lr']}": executor.submit(
                 train_and_evaluate_instance, cfg, data_bundle
             )
             for cfg in configurations
@@ -355,5 +373,13 @@ if __name__ == "__main__":
         for key, future in futures.items():
             model_directory[key] = future.result()
 
-    # Select best model on validation set, report held-out test metrics, and render 4 plots
-    display_results_in_order(model_directory, ordered_keys, y_mean, y_val_raw, y_test_raw)
+    # Select best model on validation set, report held-out test metrics, and render 12 plots
+    display_results_in_order(
+        model_directory,
+        ordered_keys,
+        layer_options,
+        node_options,
+        y_mean,
+        y_val_raw,
+        y_test_raw,
+    )
