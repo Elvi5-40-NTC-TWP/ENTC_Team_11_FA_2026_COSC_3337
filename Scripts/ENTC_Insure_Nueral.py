@@ -194,6 +194,37 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 # -------------------------------------------------------------------------
 # 4. Ordered Output & Plotting Function (12 Separate Figures)
 # -------------------------------------------------------------------------
+
+OUTPUT_FIG_DIR = BASE_DIR / "figures"
+
+
+def _save_figure(
+    fig: matplotlib.figure.Figure,
+    group_label: str,
+    plot_kind: str,
+    formats: tuple[str, ...] = ("pdf", "svg"),
+    output_dir: Path = OUTPUT_FIG_DIR,
+    dpi: int = 300,
+) -> list[Path]:
+    """Save a Matplotlib figure to one or more vector/raster file formats."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    safe_stem = (
+        f"{group_label}_{plot_kind}"
+        .lower()
+        .replace("|", "")
+        .replace("/", "_per_")
+        .replace(" ", "_")
+    )
+    safe_stem = "_".join(filter(None, safe_stem.split("_")))
+
+    saved_paths = []
+    for ext in formats:
+        ext_clean = ext.lstrip(".").lower()
+        out_path = output_dir / f"{safe_stem}.{ext_clean}"
+        fig.savefig(out_path, format=ext_clean, dpi=dpi, bbox_inches="tight")
+        saved_paths.append(out_path)
+    return saved_paths
+
 def _create_loss_figure(results_registry: dict, group_keys: list, group_label: str, ncols: int = 2):
     n_items = len(group_keys)
     nrows = int(np.ceil(n_items / ncols))
@@ -215,6 +246,7 @@ def _create_loss_figure(results_registry: dict, group_keys: list, group_label: s
     for j in range(n_items, len(axes_flat)):
         axes_flat[j].set_visible(False)
 
+    _save_figure(fig, group_label, "training_mse_loss", formats=("pdf", "svg"))
     print(fig)
     return fig
 
@@ -244,6 +276,7 @@ def _create_pred_figure(results_registry: dict, group_keys: list, group_label: s
     for j in range(n_items, len(axes_flat)):
         axes_flat[j].set_visible(False)
 
+    _save_figure(fig, group_label, "val_actual_vs_pred", formats=("pdf", "svg"))
     print(fig)
     return fig
 
@@ -256,6 +289,7 @@ def display_results_in_order(
     y_mean: float,
     y_val_raw: np.ndarray,
     y_test_raw: np.ndarray,
+    Plot_Print: bool = False
 ):
     val_baseline = compute_metrics(y_val_raw, np.full_like(y_val_raw, y_mean))
     test_baseline = compute_metrics(y_test_raw, np.full_like(y_test_raw, y_mean))
@@ -314,11 +348,12 @@ def display_results_in_order(
             _create_loss_figure(results_registry, subset_keys, group_label)
             _create_pred_figure(results_registry, subset_keys, group_label)
 
-    plt.show()
+    if Plot_Print:
+        plt.show()
 
 
 # -------------------------------------------------------------------------
-# 5. Main Execution: Memory-Aware Multi-Threading (48 Cases)
+# 5. Main Execution: Memory-Aware Multi-Threading (96 Cases)
 # -------------------------------------------------------------------------
 if __name__ == "__main__":
     data_bundle = load_prepared_data(PREPARED_DIR)
