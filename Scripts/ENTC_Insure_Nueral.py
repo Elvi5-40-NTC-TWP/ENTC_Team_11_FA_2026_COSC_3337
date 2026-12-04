@@ -198,7 +198,7 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 # 4. Ordered Output & Plotting Function (24 Separate Figures)
 # -------------------------------------------------------------------------
 
-OUTPUT_FIG_DIR = BASE_DIR / "figures"
+OUTPUT_FIG_MLPNN_DIR = BASE_DIR / "figures" / "Nueral Network Graphs"
 
 
 def _save_figure(
@@ -206,7 +206,7 @@ def _save_figure(
     group_label: str,
     plot_kind: str,
     formats: tuple[str, ...] = ("pdf", "svg"),
-    output_dir: Path = OUTPUT_FIG_DIR,
+    output_dir: Path = OUTPUT_FIG_MLPNN_DIR,
     dpi: int = 300,
 ) -> list[Path]:
     """Save a Matplotlib figure to one or more vector/raster file formats."""
