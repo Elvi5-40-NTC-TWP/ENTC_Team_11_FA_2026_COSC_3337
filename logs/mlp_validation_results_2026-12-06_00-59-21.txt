@@ -1,0 +1,331 @@
+Available RAM: 12.29 GB | Logical CPUs: 32 -> Running 144 models with 32 concurrent threads.
+
+================================================================================================
+Python 3.14.3 | GIL Enabled: True
+VALIDATION MODEL SELECTION SUMMARY (PREPROCESSED DATA)
+================================================================================================
+
+Naïve Mean Baseline (Train Mean=$12,842.57) | Val RMSE: $ 13,007.61, MAE: $  9,469.77, R2: -0.0063 | Test RMSE: $ 14,015.81, MAE: $ 10,223.02, R2: -0.0182
+------------------------------------------------------------------------------------------------
+[ 1/144] Layers=1 | Nodes=2 | LR=1.0      | Val RMSE: $ 28,738.88 | Val MAE: $ 26,681.63 | Val R2: -3.9122
+[ 2/144] Layers=1 | Nodes=2 | LR=0.5      | Val RMSE: $  5,691.42 | Val MAE: $  2,844.07 | Val R2:  0.8073
+[ 3/144] Layers=1 | Nodes=2 | LR=0.25     | Val RMSE: $  6,938.89 | Val MAE: $  5,238.43 | Val R2:  0.7136
+[ 4/144] Layers=1 | Nodes=2 | LR=0.125    | Val RMSE: $  5,157.69 | Val MAE: $  2,826.32 | Val R2:  0.8418
+[ 5/144] Layers=1 | Nodes=2 | LR=0.0625   | Val RMSE: $  5,240.33 | Val MAE: $  3,026.58 | Val R2:  0.8367
+[ 6/144] Layers=1 | Nodes=2 | LR=0.03125  | Val RMSE: $  5,261.39 | Val MAE: $  3,056.83 | Val R2:  0.8354
+[ 7/144] Layers=1 | Nodes=2 | LR=0.015625 | Val RMSE: $  5,659.82 | Val MAE: $  3,611.12 | Val R2:  0.8095
+[ 8/144] Layers=1 | Nodes=2 | LR=0.0078125 | Val RMSE: $ 12,086.03 | Val MAE: $  8,596.14 | Val R2:  0.1312
+[ 9/144] Layers=1 | Nodes=4 | LR=1.0      | Val RMSE: $ 28,748.39 | Val MAE: $ 26,690.70 | Val R2: -3.9154
+[10/144] Layers=1 | Nodes=4 | LR=0.5      | Val RMSE: $  6,382.21 | Val MAE: $  3,255.57 | Val R2:  0.7577
+[11/144] Layers=1 | Nodes=4 | LR=0.25     | Val RMSE: $  5,280.89 | Val MAE: $  2,865.14 | Val R2:  0.8341
+[12/144] Layers=1 | Nodes=4 | LR=0.125    | Val RMSE: $  5,091.74 | Val MAE: $  2,787.89 | Val R2:  0.8458
+[13/144] Layers=1 | Nodes=4 | LR=0.0625   | Val RMSE: $  5,137.28 | Val MAE: $  2,997.94 | Val R2:  0.8430
+[14/144] Layers=1 | Nodes=4 | LR=0.03125  | Val RMSE: $  5,206.86 | Val MAE: $  3,124.51 | Val R2:  0.8388
+[15/144] Layers=1 | Nodes=4 | LR=0.015625 | Val RMSE: $  5,528.41 | Val MAE: $  3,457.78 | Val R2:  0.8182
+[16/144] Layers=1 | Nodes=4 | LR=0.0078125 | Val RMSE: $  6,099.22 | Val MAE: $  4,100.69 | Val R2:  0.7788
+[17/144] Layers=1 | Nodes=8 | LR=1.0      | Val RMSE: $ 28,741.06 | Val MAE: $ 26,683.71 | Val R2: -3.9129
+[18/144] Layers=1 | Nodes=8 | LR=0.5      | Val RMSE: $  6,580.16 | Val MAE: $  3,523.16 | Val R2:  0.7425
+[19/144] Layers=1 | Nodes=8 | LR=0.25     | Val RMSE: $  5,065.91 | Val MAE: $  2,902.44 | Val R2:  0.8474
+[20/144] Layers=1 | Nodes=8 | LR=0.125    | Val RMSE: $  4,996.32 | Val MAE: $  2,828.75 | Val R2:  0.8515
+[21/144] Layers=1 | Nodes=8 | LR=0.0625   | Val RMSE: $  4,947.51 | Val MAE: $  2,853.34 | Val R2:  0.8544
+[22/144] Layers=1 | Nodes=8 | LR=0.03125  | Val RMSE: $  4,985.97 | Val MAE: $  2,864.47 | Val R2:  0.8521
+[23/144] Layers=1 | Nodes=8 | LR=0.015625 | Val RMSE: $  4,920.15 | Val MAE: $  3,010.33 | Val R2:  0.8560
+[24/144] Layers=1 | Nodes=8 | LR=0.0078125 | Val RMSE: $  4,993.74 | Val MAE: $  3,013.48 | Val R2:  0.8517
+[25/144] Layers=1 | Nodes=16 | LR=1.0     | Val RMSE: $ 28,741.06 | Val MAE: $ 26,683.71 | Val R2: -3.9129
+[26/144] Layers=1 | Nodes=16 | LR=0.5     | Val RMSE: $  6,612.39 | Val MAE: $  3,465.23 | Val R2:  0.7400
+[27/144] Layers=1 | Nodes=16 | LR=0.25    | Val RMSE: $  4,992.73 | Val MAE: $  2,926.04 | Val R2:  0.8517
+[28/144] Layers=1 | Nodes=16 | LR=0.125   | Val RMSE: $  4,924.51 | Val MAE: $  2,864.21 | Val R2:  0.8558
+[29/144] Layers=1 | Nodes=16 | LR=0.0625  | Val RMSE: $  4,891.12 | Val MAE: $  2,807.06 | Val R2:  0.8577
+[30/144] Layers=1 | Nodes=16 | LR=0.03125 | Val RMSE: $  4,935.30 | Val MAE: $  2,930.64 | Val R2:  0.8551
+[31/144] Layers=1 | Nodes=16 | LR=0.015625 | Val RMSE: $  4,928.19 | Val MAE: $  2,989.25 | Val R2:  0.8556
+[32/144] Layers=1 | Nodes=16 | LR=0.0078125 | Val RMSE: $  5,023.67 | Val MAE: $  3,022.12 | Val R2:  0.8499
+[33/144] Layers=1 | Nodes=32 | LR=1.0     | Val RMSE: $ 28,750.07 | Val MAE: $ 26,692.30 | Val R2: -3.9160
+[34/144] Layers=1 | Nodes=32 | LR=0.5     | Val RMSE: $  6,270.99 | Val MAE: $  3,317.11 | Val R2:  0.7661
+[35/144] Layers=1 | Nodes=32 | LR=0.25    | Val RMSE: $  5,162.48 | Val MAE: $  2,733.41 | Val R2:  0.8415
+[36/144] Layers=1 | Nodes=32 | LR=0.125   | Val RMSE: $  5,031.29 | Val MAE: $  3,010.16 | Val R2:  0.8494
+[37/144] Layers=1 | Nodes=32 | LR=0.0625  | Val RMSE: $  4,924.76 | Val MAE: $  2,844.21 | Val R2:  0.8558
+[38/144] Layers=1 | Nodes=32 | LR=0.03125 | Val RMSE: $  4,980.97 | Val MAE: $  2,963.04 | Val R2:  0.8524
+[39/144] Layers=1 | Nodes=32 | LR=0.015625 | Val RMSE: $  5,007.88 | Val MAE: $  3,034.27 | Val R2:  0.8508
+[40/144] Layers=1 | Nodes=32 | LR=0.0078125 | Val RMSE: $  5,194.79 | Val MAE: $  3,165.21 | Val R2:  0.8395
+[41/144] Layers=1 | Nodes=64 | LR=1.0     | Val RMSE: $ 28,744.41 | Val MAE: $ 26,686.90 | Val R2: -3.9140
+[42/144] Layers=1 | Nodes=64 | LR=0.5     | Val RMSE: $  5,476.17 | Val MAE: $  3,051.19 | Val R2:  0.8216
+[43/144] Layers=1 | Nodes=64 | LR=0.25    | Val RMSE: $  5,139.50 | Val MAE: $  2,801.97 | Val R2:  0.8429
+[44/144] Layers=1 | Nodes=64 | LR=0.125   | Val RMSE: $  5,077.09 | Val MAE: $  2,913.82 | Val R2:  0.8467
+[45/144] Layers=1 | Nodes=64 | LR=0.0625  | Val RMSE: $  5,001.16 | Val MAE: $  2,900.99 | Val R2:  0.8512
+[46/144] Layers=1 | Nodes=64 | LR=0.03125 | Val RMSE: $  4,978.01 | Val MAE: $  2,945.73 | Val R2:  0.8526
+[47/144] Layers=1 | Nodes=64 | LR=0.015625 | Val RMSE: $  4,939.69 | Val MAE: $  2,939.90 | Val R2:  0.8549
+[48/144] Layers=1 | Nodes=64 | LR=0.0078125 | Val RMSE: $  5,024.86 | Val MAE: $  2,979.78 | Val R2:  0.8498
+[49/144] Layers=2 | Nodes=2 | LR=1.0      | Val RMSE: $ 28,740.94 | Val MAE: $ 26,683.60 | Val R2: -3.9129
+[50/144] Layers=2 | Nodes=2 | LR=0.5      | Val RMSE: $ 13,015.48 | Val MAE: $ 10,258.53 | Val R2: -0.0075
+[51/144] Layers=2 | Nodes=2 | LR=0.25     | Val RMSE: $  6,560.27 | Val MAE: $  4,654.79 | Val R2:  0.7440
+[52/144] Layers=2 | Nodes=2 | LR=0.125    | Val RMSE: $  6,703.21 | Val MAE: $  5,313.68 | Val R2:  0.7328
+[53/144] Layers=2 | Nodes=2 | LR=0.0625   | Val RMSE: $  4,995.64 | Val MAE: $  2,705.06 | Val R2:  0.8516
+[54/144] Layers=2 | Nodes=2 | LR=0.03125  | Val RMSE: $  5,106.87 | Val MAE: $  2,765.00 | Val R2:  0.8449
+[55/144] Layers=2 | Nodes=2 | LR=0.015625 | Val RMSE: $  6,159.25 | Val MAE: $  4,192.87 | Val R2:  0.7744
+[56/144] Layers=2 | Nodes=2 | LR=0.0078125 | Val RMSE: $  7,026.86 | Val MAE: $  4,312.12 | Val R2:  0.7063
+[57/144] Layers=2 | Nodes=4 | LR=1.0      | Val RMSE: $ 28,743.94 | Val MAE: $ 26,686.46 | Val R2: -3.9139
+[58/144] Layers=2 | Nodes=4 | LR=0.5      | Val RMSE: $ 13,015.48 | Val MAE: $ 10,258.53 | Val R2: -0.0075
+[59/144] Layers=2 | Nodes=4 | LR=0.25     | Val RMSE: $  5,253.82 | Val MAE: $  2,918.12 | Val R2:  0.8358
+[60/144] Layers=2 | Nodes=4 | LR=0.125    | Val RMSE: $  4,965.51 | Val MAE: $  2,785.58 | Val R2:  0.8534
+[61/144] Layers=2 | Nodes=4 | LR=0.0625   | Val RMSE: $  4,911.90 | Val MAE: $  2,512.57 | Val R2:  0.8565
+[62/144] Layers=2 | Nodes=4 | LR=0.03125  | Val RMSE: $  5,080.50 | Val MAE: $  2,674.73 | Val R2:  0.8465
+[63/144] Layers=2 | Nodes=4 | LR=0.015625 | Val RMSE: $  5,299.08 | Val MAE: $  2,981.20 | Val R2:  0.8330
+[64/144] Layers=2 | Nodes=4 | LR=0.0078125 | Val RMSE: $  6,142.83 | Val MAE: $  3,970.40 | Val R2:  0.7756
+[65/144] Layers=2 | Nodes=8 | LR=1.0      | Val RMSE: $ 28,748.98 | Val MAE: $ 26,691.26 | Val R2: -3.9156
+[66/144] Layers=2 | Nodes=8 | LR=0.5      | Val RMSE: $  6,896.88 | Val MAE: $  4,825.32 | Val R2:  0.7171
+[67/144] Layers=2 | Nodes=8 | LR=0.25     | Val RMSE: $  4,915.81 | Val MAE: $  2,956.15 | Val R2:  0.8563
+[68/144] Layers=2 | Nodes=8 | LR=0.125    | Val RMSE: $  4,817.55 | Val MAE: $  2,779.85 | Val R2:  0.8620
+[69/144] Layers=2 | Nodes=8 | LR=0.0625   | Val RMSE: $  4,873.96 | Val MAE: $  2,823.89 | Val R2:  0.8587
+[70/144] Layers=2 | Nodes=8 | LR=0.03125  | Val RMSE: $  4,936.31 | Val MAE: $  2,888.57 | Val R2:  0.8551
+[71/144] Layers=2 | Nodes=8 | LR=0.015625 | Val RMSE: $  5,053.63 | Val MAE: $  3,039.11 | Val R2:  0.8481
+[72/144] Layers=2 | Nodes=8 | LR=0.0078125 | Val RMSE: $  5,126.71 | Val MAE: $  3,082.69 | Val R2:  0.8437
+[73/144] Layers=2 | Nodes=16 | LR=1.0     | Val RMSE: $ 28,728.03 | Val MAE: $ 26,671.28 | Val R2: -3.9084
+[74/144] Layers=2 | Nodes=16 | LR=0.5     | Val RMSE: $  5,535.16 | Val MAE: $  3,214.02 | Val R2:  0.8178
+[75/144] Layers=2 | Nodes=16 | LR=0.25    | Val RMSE: $  5,041.95 | Val MAE: $  2,793.71 | Val R2:  0.8488
+[76/144] Layers=2 | Nodes=16 | LR=0.125   | Val RMSE: $  4,856.08 | Val MAE: $  2,915.19 | Val R2:  0.8597
+[77/144] Layers=2 | Nodes=16 | LR=0.0625  | Val RMSE: $  4,901.74 | Val MAE: $  2,926.02 | Val R2:  0.8571
+[78/144] Layers=2 | Nodes=16 | LR=0.03125 | Val RMSE: $  4,904.28 | Val MAE: $  2,805.50 | Val R2:  0.8570
+[79/144] Layers=2 | Nodes=16 | LR=0.015625 | Val RMSE: $  4,870.78 | Val MAE: $  2,806.91 | Val R2:  0.8589
+[80/144] Layers=2 | Nodes=16 | LR=0.0078125 | Val RMSE: $  4,953.07 | Val MAE: $  2,938.67 | Val R2:  0.8541
+[81/144] Layers=2 | Nodes=32 | LR=1.0     | Val RMSE: $ 28,976.90 | Val MAE: $ 26,908.41 | Val R2: -3.9939
+[82/144] Layers=2 | Nodes=32 | LR=0.5     | Val RMSE: $  4,957.19 | Val MAE: $  2,596.92 | Val R2:  0.8538
+[83/144] Layers=2 | Nodes=32 | LR=0.25    | Val RMSE: $  5,065.42 | Val MAE: $  3,039.44 | Val R2:  0.8474
+[84/144] Layers=2 | Nodes=32 | LR=0.125   | Val RMSE: $  5,049.30 | Val MAE: $  2,933.82 | Val R2:  0.8484
+[85/144] Layers=2 | Nodes=32 | LR=0.0625  | Val RMSE: $  5,089.86 | Val MAE: $  2,940.10 | Val R2:  0.8459
+[86/144] Layers=2 | Nodes=32 | LR=0.03125 | Val RMSE: $  5,081.43 | Val MAE: $  2,923.97 | Val R2:  0.8464
+[87/144] Layers=2 | Nodes=32 | LR=0.015625 | Val RMSE: $  5,072.97 | Val MAE: $  2,987.90 | Val R2:  0.8469
+[88/144] Layers=2 | Nodes=32 | LR=0.0078125 | Val RMSE: $  5,111.70 | Val MAE: $  3,073.05 | Val R2:  0.8446
+[89/144] Layers=2 | Nodes=64 | LR=1.0     | Val RMSE: $ 28,752.78 | Val MAE: $ 26,694.88 | Val R2: -3.9169
+[90/144] Layers=2 | Nodes=64 | LR=0.5     | Val RMSE: $  5,301.23 | Val MAE: $  3,000.35 | Val R2:  0.8329
+[91/144] Layers=2 | Nodes=64 | LR=0.25    | Val RMSE: $  5,107.00 | Val MAE: $  3,065.31 | Val R2:  0.8449
+[92/144] Layers=2 | Nodes=64 | LR=0.125   | Val RMSE: $  5,076.56 | Val MAE: $  3,026.56 | Val R2:  0.8467
+[93/144] Layers=2 | Nodes=64 | LR=0.0625  | Val RMSE: $  5,036.18 | Val MAE: $  2,905.40 | Val R2:  0.8492
+[94/144] Layers=2 | Nodes=64 | LR=0.03125 | Val RMSE: $  4,998.97 | Val MAE: $  2,917.53 | Val R2:  0.8514
+[95/144] Layers=2 | Nodes=64 | LR=0.015625 | Val RMSE: $  4,946.62 | Val MAE: $  2,908.45 | Val R2:  0.8545
+[96/144] Layers=2 | Nodes=64 | LR=0.0078125 | Val RMSE: $  4,967.56 | Val MAE: $  2,920.30 | Val R2:  0.8532
+[97/144] Layers=3 | Nodes=2 | LR=1.0      | Val RMSE: $ 28,753.54 | Val MAE: $ 26,695.61 | Val R2: -3.9172
+[98/144] Layers=3 | Nodes=2 | LR=0.5      | Val RMSE: $ 13,015.48 | Val MAE: $ 10,258.53 | Val R2: -0.0075
+[99/144] Layers=3 | Nodes=2 | LR=0.25     | Val RMSE: $  6,250.39 | Val MAE: $  4,579.32 | Val R2:  0.7676
+[100/144] Layers=3 | Nodes=2 | LR=0.125    | Val RMSE: $  5,484.22 | Val MAE: $  3,443.32 | Val R2:  0.8211
+[101/144] Layers=3 | Nodes=2 | LR=0.0625   | Val RMSE: $  5,154.07 | Val MAE: $  3,076.39 | Val R2:  0.8420
+[102/144] Layers=3 | Nodes=2 | LR=0.03125  | Val RMSE: $  5,138.91 | Val MAE: $  2,942.54 | Val R2:  0.8429
+[103/144] Layers=3 | Nodes=2 | LR=0.015625 | Val RMSE: $  5,924.74 | Val MAE: $  4,155.37 | Val R2:  0.7912
+[104/144] Layers=3 | Nodes=2 | LR=0.0078125 | Val RMSE: $ 12,573.31 | Val MAE: $  9,271.80 | Val R2:  0.0598
+[105/144] Layers=3 | Nodes=4 | LR=1.0      | Val RMSE: $ 28,732.83 | Val MAE: $ 26,675.86 | Val R2: -3.9101
+[106/144] Layers=3 | Nodes=4 | LR=0.5      | Val RMSE: $ 13,015.48 | Val MAE: $ 10,258.53 | Val R2: -0.0075
+[107/144] Layers=3 | Nodes=4 | LR=0.25     | Val RMSE: $  4,790.43 | Val MAE: $  2,311.59 | Val R2:  0.8635
+[108/144] Layers=3 | Nodes=4 | LR=0.125    | Val RMSE: $  4,744.87 | Val MAE: $  2,314.45 | Val R2:  0.8661 <-- SELECTED (Best Val RMSE)
+[109/144] Layers=3 | Nodes=4 | LR=0.0625   | Val RMSE: $  4,860.50 | Val MAE: $  2,391.90 | Val R2:  0.8595
+[110/144] Layers=3 | Nodes=4 | LR=0.03125  | Val RMSE: $  5,011.61 | Val MAE: $  2,500.68 | Val R2:  0.8506
+[111/144] Layers=3 | Nodes=4 | LR=0.015625 | Val RMSE: $  5,536.78 | Val MAE: $  3,251.67 | Val R2:  0.8177
+[112/144] Layers=3 | Nodes=4 | LR=0.0078125 | Val RMSE: $ 11,867.86 | Val MAE: $  8,362.91 | Val R2:  0.1623
+[113/144] Layers=3 | Nodes=8 | LR=1.0      | Val RMSE: $ 28,741.84 | Val MAE: $ 26,684.45 | Val R2: -3.9132
+[114/144] Layers=3 | Nodes=8 | LR=0.5      | Val RMSE: $ 13,015.48 | Val MAE: $ 10,258.53 | Val R2: -0.0075
+[115/144] Layers=3 | Nodes=8 | LR=0.25     | Val RMSE: $  4,959.32 | Val MAE: $  3,207.81 | Val R2:  0.8537
+[116/144] Layers=3 | Nodes=8 | LR=0.125    | Val RMSE: $  4,818.09 | Val MAE: $  3,038.26 | Val R2:  0.8619
+[117/144] Layers=3 | Nodes=8 | LR=0.0625   | Val RMSE: $  4,798.83 | Val MAE: $  2,693.02 | Val R2:  0.8630
+[118/144] Layers=3 | Nodes=8 | LR=0.03125  | Val RMSE: $  4,844.43 | Val MAE: $  2,661.45 | Val R2:  0.8604
+[119/144] Layers=3 | Nodes=8 | LR=0.015625 | Val RMSE: $  4,960.44 | Val MAE: $  2,840.73 | Val R2:  0.8537
+[120/144] Layers=3 | Nodes=8 | LR=0.0078125 | Val RMSE: $  5,047.99 | Val MAE: $  3,064.37 | Val R2:  0.8484
+[121/144] Layers=3 | Nodes=16 | LR=1.0     | Val RMSE: $ 28,753.54 | Val MAE: $ 26,695.61 | Val R2: -3.9172
+[122/144] Layers=3 | Nodes=16 | LR=0.5     | Val RMSE: $  5,829.21 | Val MAE: $  3,432.91 | Val R2:  0.7979
+[123/144] Layers=3 | Nodes=16 | LR=0.25    | Val RMSE: $  5,019.64 | Val MAE: $  2,838.16 | Val R2:  0.8501
+[124/144] Layers=3 | Nodes=16 | LR=0.125   | Val RMSE: $  4,943.33 | Val MAE: $  2,831.04 | Val R2:  0.8547
+[125/144] Layers=3 | Nodes=16 | LR=0.0625  | Val RMSE: $  5,042.53 | Val MAE: $  3,040.55 | Val R2:  0.8488
+[126/144] Layers=3 | Nodes=16 | LR=0.03125 | Val RMSE: $  4,965.98 | Val MAE: $  2,844.12 | Val R2:  0.8533
+[127/144] Layers=3 | Nodes=16 | LR=0.015625 | Val RMSE: $  4,991.82 | Val MAE: $  2,935.99 | Val R2:  0.8518
+[128/144] Layers=3 | Nodes=16 | LR=0.0078125 | Val RMSE: $  5,094.03 | Val MAE: $  3,086.93 | Val R2:  0.8457
+[129/144] Layers=3 | Nodes=32 | LR=1.0     | Val RMSE: $ 28,735.21 | Val MAE: $ 26,678.13 | Val R2: -3.9109
+[130/144] Layers=3 | Nodes=32 | LR=0.5     | Val RMSE: $ 13,015.48 | Val MAE: $ 10,258.53 | Val R2: -0.0075
+[131/144] Layers=3 | Nodes=32 | LR=0.25    | Val RMSE: $  5,051.46 | Val MAE: $  3,130.00 | Val R2:  0.8482
+[132/144] Layers=3 | Nodes=32 | LR=0.125   | Val RMSE: $  5,081.03 | Val MAE: $  2,977.74 | Val R2:  0.8465
+[133/144] Layers=3 | Nodes=32 | LR=0.0625  | Val RMSE: $  4,963.07 | Val MAE: $  2,846.26 | Val R2:  0.8535
+[134/144] Layers=3 | Nodes=32 | LR=0.03125 | Val RMSE: $  4,910.74 | Val MAE: $  2,693.79 | Val R2:  0.8566
+[135/144] Layers=3 | Nodes=32 | LR=0.015625 | Val RMSE: $  4,884.33 | Val MAE: $  2,811.55 | Val R2:  0.8581
+[136/144] Layers=3 | Nodes=32 | LR=0.0078125 | Val RMSE: $  4,996.45 | Val MAE: $  3,010.66 | Val R2:  0.8515
+[137/144] Layers=3 | Nodes=64 | LR=1.0     | Val RMSE: $ 28,742.79 | Val MAE: $ 26,685.36 | Val R2: -3.9135
+[138/144] Layers=3 | Nodes=64 | LR=0.5     | Val RMSE: $  5,272.55 | Val MAE: $  3,198.95 | Val R2:  0.8347
+[139/144] Layers=3 | Nodes=64 | LR=0.25    | Val RMSE: $  5,279.50 | Val MAE: $  3,031.70 | Val R2:  0.8342
+[140/144] Layers=3 | Nodes=64 | LR=0.125   | Val RMSE: $  5,112.04 | Val MAE: $  2,971.81 | Val R2:  0.8446
+[141/144] Layers=3 | Nodes=64 | LR=0.0625  | Val RMSE: $  4,929.81 | Val MAE: $  2,818.28 | Val R2:  0.8555
+[142/144] Layers=3 | Nodes=64 | LR=0.03125 | Val RMSE: $  4,987.19 | Val MAE: $  2,878.87 | Val R2:  0.8521
+[143/144] Layers=3 | Nodes=64 | LR=0.015625 | Val RMSE: $  4,991.66 | Val MAE: $  2,849.65 | Val R2:  0.8518
+[144/144] Layers=3 | Nodes=64 | LR=0.0078125 | Val RMSE: $  5,023.43 | Val MAE: $  2,877.97 | Val R2:  0.8499
+------------------------------------------------------------------------------------------------
+FINAL HELD-OUT TEST EVALUATION (Layers=3 | Nodes=4 | LR=0.125) -> Test RMSE: $  4,340.15 | Test MAE: $  2,165.15 | Test R2:  0.9024
+
+================================================================================================
+METRIC SUMMARY BY CHANGED VARIABLE (AVERAGE / HIGHEST / LOWEST)
+================================================================================================
+
+Layer 1 overall stats: (n=48)
+  Val RMSE   -> Avg: $  8,379.86 | Highest: $ 28,750.07 | Lowest: $  4,891.12
+  Val MAE    -> Avg: $  6,156.44 | Highest: $ 26,692.30 | Lowest: $  2,733.41
+  Val R2     -> Avg:  0.2230  | Highest:  0.8577  | Lowest: -3.9160
+  Test RMSE  -> Avg: $  8,064.03 | Highest: $ 28,441.08 | Lowest: $  4,527.21
+  Test MAE   -> Avg: $  6,069.44 | Highest: $ 26,129.18 | Lowest: $  2,543.95
+  Test R2    -> Avg:  0.3469  | Highest:  0.8938  | Lowest: -3.1927
+
+Layer 1 Node = 2 overall stats: (n=8)
+  Val RMSE   -> Avg: $  9,346.81 | Highest: $ 28,738.88 | Lowest: $  5,157.69
+  Val MAE    -> Avg: $  6,985.14 | Highest: $ 26,681.63 | Lowest: $  2,826.32
+  Val R2     -> Avg:  0.1329  | Highest:  0.8418  | Lowest: -3.9122
+  Test RMSE  -> Avg: $  9,239.10 | Highest: $ 28,426.44 | Lowest: $  4,720.81
+  Test MAE   -> Avg: $  7,079.63 | Highest: $ 26,097.82 | Lowest: $  2,695.87
+  Test R2    -> Avg:  0.2472  | Highest:  0.8845  | Lowest: -3.1884
+
+Layer 1 Node = 4 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,434.38 | Highest: $ 28,748.39 | Lowest: $  5,091.74
+  Val MAE    -> Avg: $  6,160.03 | Highest: $ 26,690.70 | Lowest: $  2,787.89
+  Val R2     -> Avg:  0.2251  | Highest:  0.8458  | Lowest: -3.9154
+  Test RMSE  -> Avg: $  7,928.41 | Highest: $ 28,435.75 | Lowest: $  4,591.51
+  Test MAE   -> Avg: $  5,978.83 | Highest: $ 26,105.89 | Lowest: $  2,599.99
+  Test R2    -> Avg:  0.3617  | Highest:  0.8907  | Lowest: -3.1911
+
+Layer 1 Node = 8 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,153.85 | Highest: $ 28,741.06 | Lowest: $  4,920.15
+  Val MAE    -> Avg: $  5,959.96 | Highest: $ 26,683.71 | Lowest: $  2,828.75
+  Val R2     -> Avg:  0.2428  | Highest:  0.8560  | Lowest: -3.9129
+  Test RMSE  -> Avg: $  7,890.06 | Highest: $ 28,425.31 | Lowest: $  4,660.94
+  Test MAE   -> Avg: $  5,871.95 | Highest: $ 26,096.05 | Lowest: $  2,733.56
+  Test R2    -> Avg:  0.3637  | Highest:  0.8874  | Lowest: -3.1881
+
+Layer 1 Node = 16 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,131.12 | Highest: $ 28,741.06 | Lowest: $  4,891.12
+  Val MAE    -> Avg: $  5,961.03 | Highest: $ 26,683.71 | Lowest: $  2,807.06
+  Val R2     -> Avg:  0.2441  | Highest:  0.8577  | Lowest: -3.9129
+  Test RMSE  -> Avg: $  7,830.65 | Highest: $ 28,428.30 | Lowest: $  4,527.21
+  Test MAE   -> Avg: $  5,852.48 | Highest: $ 26,098.44 | Lowest: $  2,701.28
+  Test R2    -> Avg:  0.3665  | Highest:  0.8938  | Lowest: -3.1889
+
+Layer 1 Node = 32 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,165.40 | Highest: $ 28,750.07 | Lowest: $  4,924.76
+  Val MAE    -> Avg: $  5,969.96 | Highest: $ 26,692.30 | Lowest: $  2,733.41
+  Val R2     -> Avg:  0.2425  | Highest:  0.8558  | Lowest: -3.9160
+  Test RMSE  -> Avg: $  7,819.63 | Highest: $ 28,435.96 | Lowest: $  4,573.34
+  Test MAE   -> Avg: $  5,880.77 | Highest: $ 26,105.82 | Lowest: $  2,543.95
+  Test R2    -> Avg:  0.3674  | Highest:  0.8916  | Lowest: -3.1912
+
+Layer 1 Node = 64 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,047.61 | Highest: $ 28,744.41 | Lowest: $  4,939.69
+  Val MAE    -> Avg: $  5,902.54 | Highest: $ 26,686.90 | Lowest: $  2,801.97
+  Val R2     -> Avg:  0.2507  | Highest:  0.8549  | Lowest: -3.9140
+  Test RMSE  -> Avg: $  7,676.34 | Highest: $ 28,441.08 | Lowest: $  4,530.55
+  Test MAE   -> Avg: $  5,753.00 | Highest: $ 26,129.18 | Lowest: $  2,704.84
+  Test R2    -> Avg:  0.3751  | Highest:  0.8936  | Lowest: -3.1927
+
+Layer 2 overall stats: (n=48)
+  Val RMSE   -> Avg: $  8,530.71 | Highest: $ 28,976.90 | Lowest: $  4,817.55
+  Val MAE    -> Avg: $  6,389.04 | Highest: $ 26,908.41 | Lowest: $  2,512.57
+  Val R2     -> Avg:  0.2029  | Highest:  0.8620  | Lowest: -3.9939
+  Test RMSE  -> Avg: $  8,298.51 | Highest: $ 28,659.22 | Lowest: $  4,415.39
+  Test MAE   -> Avg: $  6,337.62 | Highest: $ 26,300.60 | Lowest: $  2,383.39
+  Test R2    -> Avg:  0.3227  | Highest:  0.8989  | Lowest: -3.2573
+
+Layer 2 Node = 2 overall stats: (n=8)
+  Val RMSE   -> Avg: $  9,788.57 | Highest: $ 28,740.94 | Lowest: $  4,995.64
+  Val MAE    -> Avg: $  7,610.71 | Highest: $ 26,683.60 | Lowest: $  2,705.06
+  Val R2     -> Avg:  0.0917  | Highest:  0.8516  | Lowest: -3.9129
+  Test RMSE  -> Avg: $ 10,010.42 | Highest: $ 28,428.46 | Lowest: $  4,812.99
+  Test MAE   -> Avg: $  7,961.49 | Highest: $ 26,099.54 | Lowest: $  2,680.58
+  Test R2    -> Avg:  0.1921  | Highest:  0.8799  | Lowest: -3.1890
+
+Layer 2 Node = 4 overall stats: (n=8)
+  Val RMSE   -> Avg: $  9,176.63 | Highest: $ 28,743.94 | Lowest: $  4,911.90
+  Val MAE    -> Avg: $  6,848.45 | Highest: $ 26,686.46 | Lowest: $  2,512.57
+  Val R2     -> Avg:  0.1349  | Highest:  0.8565  | Lowest: -3.9139
+  Test RMSE  -> Avg: $  9,034.87 | Highest: $ 28,431.39 | Lowest: $  4,625.56
+  Test MAE   -> Avg: $  6,862.22 | Highest: $ 26,102.09 | Lowest: $  2,383.39
+  Test R2    -> Avg:  0.2530  | Highest:  0.8891  | Lowest: -3.1899
+
+Layer 2 Node = 8 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,171.23 | Highest: $ 28,748.98 | Lowest: $  4,817.55
+  Val MAE    -> Avg: $  6,135.85 | Highest: $ 26,691.26 | Lowest: $  2,779.85
+  Val R2     -> Avg:  0.2407  | Highest:  0.8620  | Lowest: -3.9156
+  Test RMSE  -> Avg: $  7,795.07 | Highest: $ 28,436.32 | Lowest: $  4,459.30
+  Test MAE   -> Avg: $  5,936.81 | Highest: $ 26,106.39 | Lowest: $  2,718.06
+  Test R2    -> Avg:  0.3673  | Highest:  0.8969  | Lowest: -3.1913
+
+Layer 2 Node = 16 overall stats: (n=8)
+  Val RMSE   -> Avg: $  7,973.89 | Highest: $ 28,728.03 | Lowest: $  4,856.08
+  Val MAE    -> Avg: $  5,883.91 | Highest: $ 26,671.28 | Lowest: $  2,793.71
+  Val R2     -> Avg:  0.2556  | Highest:  0.8597  | Lowest: -3.9084
+  Test RMSE  -> Avg: $  7,635.73 | Highest: $ 28,415.84 | Lowest: $  4,415.39
+  Test MAE   -> Avg: $  5,754.14 | Highest: $ 26,088.53 | Lowest: $  2,544.16
+  Test R2    -> Avg:  0.3779  | Highest:  0.8989  | Lowest: -3.1853
+
+Layer 2 Node = 32 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,050.60 | Highest: $ 28,976.90 | Lowest: $  4,957.19
+  Val MAE    -> Avg: $  5,925.45 | Highest: $ 26,908.41 | Lowest: $  2,596.92
+  Val R2     -> Avg:  0.2425  | Highest:  0.8538  | Lowest: -3.9939
+  Test RMSE  -> Avg: $  7,643.64 | Highest: $ 28,659.22 | Lowest: $  4,519.15
+  Test MAE   -> Avg: $  5,759.79 | Highest: $ 26,300.60 | Lowest: $  2,519.52
+  Test R2    -> Avg:  0.3701  | Highest:  0.8941  | Lowest: -3.2573
+
+Layer 2 Node = 64 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,023.36 | Highest: $ 28,752.78 | Lowest: $  4,946.62
+  Val MAE    -> Avg: $  5,929.85 | Highest: $ 26,694.88 | Lowest: $  2,905.40
+  Val R2     -> Avg:  0.2520  | Highest:  0.8545  | Lowest: -3.9169
+  Test RMSE  -> Avg: $  7,671.31 | Highest: $ 28,440.03 | Lowest: $  4,616.04
+  Test MAE   -> Avg: $  5,751.23 | Highest: $ 26,109.63 | Lowest: $  2,771.79
+  Test R2    -> Avg:  0.3756  | Highest:  0.8896  | Lowest: -3.1924
+
+Layer 3 overall stats: (n=48)
+  Val RMSE   -> Avg: $  9,013.71 | Highest: $ 28,753.54 | Lowest: $  4,744.87
+  Val MAE    -> Avg: $  6,799.24 | Highest: $ 26,695.61 | Lowest: $  2,311.59
+  Val R2     -> Avg:  0.1482  | Highest:  0.8661  | Lowest: -3.9172
+  Test RMSE  -> Avg: $  8,828.54 | Highest: $ 28,440.78 | Lowest: $  4,340.15
+  Test MAE   -> Avg: $  6,738.37 | Highest: $ 26,110.28 | Lowest: $  2,100.88
+  Test R2    -> Avg:  0.2667  | Highest:  0.9024  | Lowest: -3.1926
+
+Layer 3 Node = 2 overall stats: (n=8)
+  Val RMSE   -> Avg: $ 10,286.83 | Highest: $ 28,753.54 | Lowest: $  5,138.91
+  Val MAE    -> Avg: $  8,052.86 | Highest: $ 26,695.61 | Lowest: $  2,942.54
+  Val R2     -> Avg:  0.0250  | Highest:  0.8429  | Lowest: -3.9172
+  Test RMSE  -> Avg: $ 10,172.10 | Highest: $ 28,440.78 | Lowest: $  4,661.06
+  Test MAE   -> Avg: $  8,040.38 | Highest: $ 26,110.28 | Lowest: $  2,681.22
+  Test R2    -> Avg:  0.1463  | Highest:  0.8874  | Lowest: -3.1926
+
+Layer 3 Node = 4 overall stats: (n=8)
+  Val RMSE   -> Avg: $  9,820.05 | Highest: $ 28,732.83 | Lowest: $  4,744.87
+  Val MAE    -> Avg: $  7,258.45 | Highest: $ 26,675.86 | Lowest: $  2,311.59
+  Val R2     -> Avg:  0.0628  | Highest:  0.8661  | Lowest: -3.9101
+  Test RMSE  -> Avg: $  9,827.02 | Highest: $ 28,420.53 | Lowest: $  4,340.15
+  Test MAE   -> Avg: $  7,422.61 | Highest: $ 26,092.62 | Lowest: $  2,100.88
+  Test R2    -> Avg:  0.1717  | Highest:  0.9024  | Lowest: -3.1867
+
+Layer 3 Node = 8 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,898.30 | Highest: $ 28,741.84 | Lowest: $  4,798.83
+  Val MAE    -> Avg: $  6,806.08 | Highest: $ 26,684.45 | Lowest: $  2,661.45
+  Val R2     -> Avg:  0.1526  | Highest:  0.8630  | Lowest: -3.9132
+  Test RMSE  -> Avg: $  8,720.56 | Highest: $ 28,429.34 | Lowest: $  4,509.95
+  Test MAE   -> Avg: $  6,704.81 | Highest: $ 26,100.30 | Lowest: $  2,559.43
+  Test R2    -> Avg:  0.2700  | Highest:  0.8946  | Lowest: -3.1893
+
+Layer 3 Node = 16 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,080.01 | Highest: $ 28,753.54 | Lowest: $  4,943.33
+  Val MAE    -> Avg: $  5,963.16 | Highest: $ 26,695.61 | Lowest: $  2,831.04
+  Val R2     -> Avg:  0.2481  | Highest:  0.8547  | Lowest: -3.9172
+  Test RMSE  -> Avg: $  7,692.52 | Highest: $ 28,440.78 | Lowest: $  4,491.13
+  Test MAE   -> Avg: $  5,744.94 | Highest: $ 26,110.28 | Lowest: $  2,606.67
+  Test R2    -> Avg:  0.3741  | Highest:  0.8955  | Lowest: -3.1926
+
+Layer 3 Node = 32 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,954.72 | Highest: $ 28,735.21 | Lowest: $  4,884.33
+  Val MAE    -> Avg: $  6,800.83 | Highest: $ 26,678.13 | Lowest: $  2,693.79
+  Val R2     -> Avg:  0.1495  | Highest:  0.8581  | Lowest: -3.9109
+  Test RMSE  -> Avg: $  8,895.64 | Highest: $ 28,422.85 | Lowest: $  4,667.29
+  Test MAE   -> Avg: $  6,840.49 | Highest: $ 26,094.64 | Lowest: $  2,749.49
+  Test R2    -> Avg:  0.2616  | Highest:  0.8871  | Lowest: -3.1873
+
+Layer 3 Node = 64 overall stats: (n=8)
+  Val RMSE   -> Avg: $  8,042.37 | Highest: $ 28,742.79 | Lowest: $  4,929.81
+  Val MAE    -> Avg: $  5,914.07 | Highest: $ 26,685.36 | Lowest: $  2,818.28
+  Val R2     -> Avg:  0.2512  | Highest:  0.8555  | Lowest: -3.9135
+  Test RMSE  -> Avg: $  7,663.39 | Highest: $ 28,430.27 | Lowest: $  4,583.44
+  Test MAE   -> Avg: $  5,677.00 | Highest: $ 26,101.11 | Lowest: $  2,670.48
+  Test R2    -> Avg:  0.3762  | Highest:  0.8911  | Lowest: -3.1895
+
+Generating 36 separate figures (Layer -> Node -> Loss / Actual vs. Pred)...
+Run completed at: 2026-12-06 00:59:21
+Saved results log to: C:\Users\CHair\Documents\Program Elvis\Github\ENTC_Team_11_FA_2026_COSC_3337\logs\mlp_validation_results_2026-12-06_00-59-21.txt

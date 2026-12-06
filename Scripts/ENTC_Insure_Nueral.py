@@ -44,8 +44,8 @@ PREPARED_DIR = BASE_DIR / "prepared_data"
 class DynamicMLP(nn.Module):
     def __init__(self, num_inputs: int, num_hidden_layers: int, nodes_per_layer: int):
         super().__init__()
-        if num_hidden_layers not in (1, 2):
-            raise ValueError("num_hidden_layers must be 1 or 2.")
+        if num_hidden_layers not in (1, 2, 3):
+            raise ValueError("num_hidden_layers must be 1, 2, or 3.")
 
         layers = []
         in_features = num_inputs
@@ -199,10 +199,11 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 
 
 # -------------------------------------------------------------------------
-# 4. Ordered Output & Plotting Function (24 Separate Figures)
+# 4. Ordered Output & Plotting Function (Grouped Figures)
 # -------------------------------------------------------------------------
 
 OUTPUT_FIG_MLPNN_DIR = BASE_DIR / "figures" / "Nueral Network Graphs"
+
 
 def _save_figure(
     fig: matplotlib.figure.Figure,
@@ -328,6 +329,7 @@ def show_figures_in_tabs(
 
 LOG_DIR = BASE_DIR / "logs"
 
+
 class _TeeStream:
     def __init__(self, *streams):
         self.streams = streams
@@ -340,6 +342,59 @@ class _TeeStream:
     def flush(self):
         for s in self.streams:
             s.flush()
+
+
+def _print_group_stats(heading: str, subset_results: list[dict]):
+    """Print Avg, Avg (w/o LR=1), Highest, Highest (w/o LR = 1), Lowest, and Lowest (w/o LR=1) per metric."""
+    filtered_results = [r for r in subset_results if r["lr"] != 1.0]
+    print(f"\n{heading} (n={len(subset_results)}, n={len(filtered_results)})")
+    if not subset_results:
+        print("  No runs available for this group.")
+        return
+
+    metric_specs = [
+        ("Val RMSE", "val_rmse", "$"),
+        ("Val MAE", "val_mae", "$"),
+        ("Val R2", "val_r2", ""),
+        ("Test RMSE", "test_rmse", "$"),
+        ("Test MAE", "test_mae", "$"),
+        ("Test R2", "test_r2", ""),
+    ]
+
+    for label, field, prefix in metric_specs:
+        vals = np.asarray([r[field] for r in subset_results], dtype=np.float64)
+        avg_val = float(np.mean(vals))
+        high_val = float(np.max(vals))
+        low_val = float(np.min(vals))
+
+        if filtered_results:
+            f_vals = np.asarray([r[field] for r in filtered_results], dtype=np.float64)
+            f_avg_val = float(np.mean(f_vals))
+            f_max_val = float(np.max(f_vals))
+            f_low_val = float(np.min(f_vals))
+        else:
+            f_avg_val = float("nan")
+            f_max_val = float("nan")
+            f_low_val = float("nan")
+
+        if prefix == "$":
+            print(
+                f"  {label:10s} -> Avg: ${avg_val:10,.2f} | "
+                f"Avg (w/o LR=1): ${f_avg_val:10,.2f} | "
+                f"Highest: ${high_val:10,.2f} | "
+                f"Highest (w/o LR=1): ${f_max_val:10,.2f} | "
+                f"Lowest: ${low_val:10,.2f} | "
+                f"Lowest (w/o LR=1): ${f_low_val:10,.2f}"
+            )
+        else:
+            print(
+                f"  {label:10s} -> Avg: {avg_val:7.4f}  | "
+                f"Avg (w/o LR=1): {f_avg_val:7.4f}  | "
+                f"Highest: {high_val:7.4f}  | "
+                f"Highest (w/o LR=1): {f_max_val:7.4f}  | "
+                f"Lowest: {low_val:7.4f}  | "
+                f"Lowest (w/o LR=1): {f_low_val:7.4f}"
+            )
 
 
 def display_results_in_order(
@@ -411,6 +466,20 @@ def display_results_in_order(
                 f"Test R2: {best_res['test_r2']:7.4f}"
             )
 
+            print("\n" + "=" * 96)
+            print("METRIC SUMMARY BY CHANGED VARIABLE (AVG / AVG W/O LR=1 / HIGHEST / HIGHEST W/O LR=1 / LOWEST / LOWEST W/O LR=1)")
+            print("=" * 96)
+
+            all_results = [results_registry[k] for k in ordered_keys]
+
+            for h in layer_options:
+                layer_results = [r for r in all_results if r["hidden_layers"] == h]
+                _print_group_stats(f"Layer {h} overall stats:", layer_results)
+
+                for n in node_options:
+                    layer_node_results = [r for r in layer_results if r["nodes"] == n]
+                    _print_group_stats(f"Layer {h} Node = {n} overall stats:", layer_node_results)
+
             total_figs = len(layer_options) * len(node_options) * 2
             print(f"\nGenerating {total_figs} separate figures (Layer -> Node -> Loss / Actual vs. Pred)...")
             print(f"Run completed at: {run_stamp_text}")
@@ -447,17 +516,17 @@ def display_results_in_order(
 
 
 # -------------------------------------------------------------------------
-# 5. Main Execution: Memory-Aware Multi-Threading (96 Cases)
+# 5. Main Execution: Memory-Aware Multi-Threading
 # -------------------------------------------------------------------------
 if __name__ == "__main__":
     data_bundle = load_prepared_data(PREPARED_DIR)
     _, _, _, y_val_raw, _, y_test_raw, y_mean, _, _ = data_bundle
 
     learning_rates = [1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]
-    layer_options = [1, 2]
-    node_options = [2, 4, 8, 16, 32, 64] # number of nodes per layer
+    layer_options = [1, 2, 3]
+    node_options = [2, 4, 8, 16, 32, 64]  # number of nodes per layer
 
-    # Ordered list of all 96 configurations (2 layer counts x 6 node counts x 8 learning rates)
+    # Ordered list of all configurations across layers, nodes, and learning rates
     configurations = [
         {"hidden_layers": h, "nodes": n, "lr": lr}
         for h in layer_options
@@ -504,7 +573,7 @@ if __name__ == "__main__":
         for key, future in futures.items():
             model_directory[key] = future.result()
 
-    # Select best model on validation set, report held-out test metrics, and render 24 plots
+    # Select best model on validation set, report held-out test metrics, and render grouped plots
     display_results_in_order(
         model_directory,
         ordered_keys,
@@ -513,5 +582,5 @@ if __name__ == "__main__":
         y_mean,
         y_val_raw,
         y_test_raw,
-        runtime_summary=runtime_summary
+        runtime_summary=runtime_summary,
     )
