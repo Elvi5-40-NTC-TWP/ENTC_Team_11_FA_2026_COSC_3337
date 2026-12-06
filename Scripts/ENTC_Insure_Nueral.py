@@ -6,18 +6,22 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from datetime import datetime
 
+import tkinter as tk
+from tkinter import ttk
+
 import psutil
 import numpy as np
 import pandas as pd
 import matplotlib
 import matplotlib.pyplot as plt
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 # Note on VS Code / Matplotlib backend:
 # If running directly in Python on Windows 11, TkAgg provides an interactive window.
-# Close all 24 plot windows when finished so plt.show() returns control to PowerShell.
+# Close the tabbed figure window when finished so plt.show() / mainloop returns control to PowerShell.
 try:
     matplotlib.use("TkAgg")
 except Exception:
@@ -285,6 +289,44 @@ def _create_pred_figure(results_registry: dict, group_keys: list, group_label: s
     return fig
 
 
+def show_figures_in_tabs(
+    named_figures: list[tuple[str, matplotlib.figure.Figure]],
+    window_title: str = "MLP Grid Search Figures",
+):
+    """Display multiple Matplotlib figures inside a single MATLAB-style tabbed Tk window."""
+    if not named_figures:
+        return
+
+    root = tk.Tk()
+    root.title(window_title)
+    root.geometry("1360x860")
+
+    notebook = ttk.Notebook(root)
+    notebook.pack(fill=tk.BOTH, expand=True)
+
+    for tab_title, fig in named_figures:
+        tab = ttk.Frame(notebook)
+        notebook.add(tab, text=tab_title)
+
+        canvas = FigureCanvasTkAgg(fig, master=tab)
+        canvas.draw()
+
+        toolbar = NavigationToolbar2Tk(canvas, tab)
+        toolbar.update()
+        toolbar.pack(side=tk.BOTTOM, fill=tk.X)
+
+        canvas.get_tk_widget().pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+
+    def _on_close():
+        for _, fig in named_figures:
+            plt.close(fig)
+        root.quit()
+        root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", _on_close)
+    root.mainloop()
+
+
 LOG_DIR = BASE_DIR / "logs"
 
 class _TeeStream:
@@ -310,7 +352,7 @@ def display_results_in_order(
     y_val_raw: np.ndarray,
     y_test_raw: np.ndarray,
     runtime_summary: str = "",
-    Plot_Print: bool = False,
+    Plot_Print: bool = True,
     save_log: bool = True,
 ):
     val_baseline = compute_metrics(y_val_raw, np.full_like(y_val_raw, y_mean))
@@ -380,6 +422,8 @@ def display_results_in_order(
         if log_handle:
             log_handle.close()
 
+    tabbed_figs = []
+
     for h in layer_options:
         layer_word = "1 Hidden Layer" if h == 1 else f"{h} Hidden Layers"
         for n in node_options:
@@ -389,11 +433,18 @@ def display_results_in_order(
                 if results_registry[k]["hidden_layers"] == h and results_registry[k]["nodes"] == n
             ]
             group_label = f"{layer_word} | {n} Nodes/Layer"
-            _create_loss_figure(results_registry, subset_keys, group_label)
-            _create_pred_figure(results_registry, subset_keys, group_label)
+            loss_fig = _create_loss_figure(results_registry, subset_keys, group_label)
+            pred_fig = _create_pred_figure(results_registry, subset_keys, group_label)
+
+            short_tag = f"{h}L-{n}N"
+            tabbed_figs.append((f"{short_tag} Loss", loss_fig))
+            tabbed_figs.append((f"{short_tag} Pred", pred_fig))
 
     if Plot_Print:
-        plt.show()
+        show_figures_in_tabs(tabbed_figs)
+    else:
+        for _, fig in tabbed_figs:
+            plt.close(fig)
 
 
 # -------------------------------------------------------------------------
