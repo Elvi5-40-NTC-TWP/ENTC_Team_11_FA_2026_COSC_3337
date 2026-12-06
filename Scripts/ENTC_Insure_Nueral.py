@@ -204,7 +204,6 @@ def train_and_evaluate_instance(config: dict, data_bundle: tuple, epochs: int = 
 
 OUTPUT_FIG_MLPNN_DIR = BASE_DIR / "figures" / "Nueral Network Graphs"
 
-
 def _save_figure(
     fig: matplotlib.figure.Figure,
     group_label: str,
@@ -514,5 +513,5 @@ if __name__ == "__main__":
         y_mean,
         y_val_raw,
         y_test_raw,
-        runtime_summary=runtime_summary,
+        runtime_summary=runtime_summary
     )
