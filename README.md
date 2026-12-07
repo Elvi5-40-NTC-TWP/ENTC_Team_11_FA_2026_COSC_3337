@@ -6,7 +6,7 @@ regression model, and compares 144 multilayer perceptron (MLP) configurations.
 
 - `dataset/mirichoi0218/insurance.csv` - source insurance dataset
 - `Preprocessing.ipynb` - cleans data and creates the train, validation, and test splits
-- `Linear_Regression.ipynb` - runs full and stepwise-AIC linear regression models
+- `Scripts/Linear_Regression.ipynb` - runs full and stepwise-AIC linear regression models
 - `Scripts/ENTC_Insure_Neural_Interactive.ipynb` - interactive MLP grid search notebook
 - `Scripts/ENTC_Insure_Nueral.py` - terminal and GUI version of the MLP grid search
 - `prepared_data/` - generated CSV splits used by both model notebooks and the MLP script
@@ -77,9 +77,9 @@ preprocessing procedure changes.
 
 ### 2. Run linear regression
 
-Open `Linear_Regression.ipynb` and run all cells with the ENTC 3337 kernel.
-The notebook requires `prepared_data/` and reports the full and stepwise-AIC
-model results.
+Open `Scripts/Linear_Regression.ipynb` and run all cells with the ENTC 3337
+kernel. The notebook requires `prepared_data/` and reports the full and
+stepwise-AIC model results.
 
 ### 3. Run the MLP interactive notebook
 
@@ -120,8 +120,9 @@ python -m jupyter notebook
 ```
 
 The browser interface lets you open `Preprocessing.ipynb`,
-`Linear_Regression.ipynb`, and `Scripts/ENTC_Insure_Neural_Interactive.ipynb`.
-Run cells in order and restart the kernel before rerunning a notebook if needed.
+`Scripts/Linear_Regression.ipynb`, and
+`Scripts/ENTC_Insure_Neural_Interactive.ipynb`. Run cells in order and restart
+the kernel before rerunning a notebook if needed.
 
 <table>
 	<tr>
