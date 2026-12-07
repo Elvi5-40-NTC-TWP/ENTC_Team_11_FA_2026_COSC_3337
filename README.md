@@ -1,6 +1,4 @@
 # ENTC_Team_11_FA_2026_COSC_3337
-The repo of Group 1 in MATH 3337 during the 2026 fall semester at the University of Houston.
-
 This project preprocesses the medical insurance dataset, trains a multiple linear
 regression model, and compares 144 multilayer perceptron (MLP) configurations.
 
