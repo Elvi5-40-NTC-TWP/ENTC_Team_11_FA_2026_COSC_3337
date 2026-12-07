@@ -209,7 +209,7 @@ def _save_figure(
     fig: matplotlib.figure.Figure,
     group_label: str,
     plot_kind: str,
-    formats: tuple[str, ...] = ("pdf", "svg"),
+    formats: tuple[str, ...] = ("pdf", "svg", "png"),
     output_dir: Path = OUTPUT_FIG_MLPNN_DIR,
     dpi: int = 300,
 ) -> list[Path]:
@@ -254,7 +254,7 @@ def _create_loss_figure(results_registry: dict, group_keys: list, group_label: s
     for j in range(n_items, len(axes_flat)):
         axes_flat[j].set_visible(False)
 
-    _save_figure(fig, group_label, "training_mse_loss", formats=("pdf", "svg"))
+    _save_figure(fig, group_label, "training_mse_loss", formats=("pdf", "svg", "png"))
     print(fig)
     return fig
 
@@ -284,7 +284,7 @@ def _create_pred_figure(results_registry: dict, group_keys: list, group_label: s
     for j in range(n_items, len(axes_flat)):
         axes_flat[j].set_visible(False)
 
-    _save_figure(fig, group_label, "val_actual_vs_pred", formats=("pdf", "svg"))
+    _save_figure(fig, group_label, "val_actual_vs_pred", formats=("pdf", "svg", "png"))
     print(fig)
     return fig
 
