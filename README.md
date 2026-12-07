@@ -17,8 +17,6 @@ regression model, and compares 144 multilayer perceptron (MLP) configurations.
 
 - Python 3.10 or newer
 - Jupyter Notebook or VS Code with the Jupyter extension
-- A desktop environment for the MLP GUI
-- Tkinter support for the MLP GUI
 
 ## Setup
 
@@ -86,30 +84,6 @@ stepwise-AIC model results.
 Open `Scripts/ENTC_Insure_Neural_Interactive.ipynb` and run all cells with the
 ENTC 3337 kernel. It trains 144 MLP configurations, selects the best model using
 validation RMSE, evaluates it on the held-out test set, and saves plots.
-
-### 4. Run the MLP Python GUI
-
-From the repository root, with the virtual environment activated:
-
-```bash
-python Scripts/ENTC_Insure_Nueral.py
-```
-
-On Windows, either command is valid:
-
-```powershell
-python Scripts\ENTC_Insure_Nueral.py
-py Scripts\ENTC_Insure_Nueral.py
-```
-
-The script also runs the 144-model grid search. It prints a summary in the terminal,
-writes a timestamped result file to `logs/`, saves plots to
-`figures/Nueral Network Graphs/`, and opens a tabbed Tkinter window. Close the GUI
-window after reviewing the figures.
-
-If Tkinter or the GUI backend is unavailable, run the MLP interactive notebook
-instead. The script's current GUI requires a local desktop session; it cannot
-produce an interactive window in a headless environment.
 
 ## Run notebooks from the terminal
 
